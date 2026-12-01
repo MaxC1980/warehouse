@@ -106,18 +106,29 @@ function renderPermissionMatrix(selectedIds) {
     actions.forEach(a => html += `<th>${actionLabels[a]}</th>`);
     html += '</tr></thead><tbody>';
 
+    // 显示名带父菜单前缀, 键顺序即矩阵行顺序 (与导航菜单一致)
     const moduleLabels = {
-        dashboard: '首页', category_major: '大类管理', category_minor: '小类管理',
-        material: '物料管理', supplier: '供应商', employee: '员工管理',
+        dashboard: '首页',
+        category_major: '基本资料-大类管理', category_minor: '基本资料-小类管理',
+        material: '基本资料-物料管理', supplier: '基本资料-供应商',
+        customer: '基本资料-客户管理', employee: '基本资料-员工管理',
         in_order: '入库单', out_order: '出库单', return_order: '退库单',
-        inventory: '库存查询', weight_record: '称重记录',
-        report_inventory: '库存报表', report_stock_flow: '出入库报表',
-        report_in_detail: '入库明细报表', report_out_detail: '出库明细报表', report_summary: '汇总统计',
-        admin_role: '角色管理', admin_user: '用户管理',
-        product: '产品BOM'
+        inventory: '日常查询-库存查询', weight_record: '日常查询-称重记录',
+        product: '产品BOM-产品管理',
+        report_inventory: '报表分析-库存报表', report_stock_flow: '报表分析-出入库报表',
+        report_in_detail: '报表分析-入库明细报表', report_out_detail: '报表分析-出库明细报表',
+        report_summary: '报表分析-汇总统计',
+        admin_role: '权限管理-角色管理', admin_user: '权限管理-用户管理',
+        work_summary: '权限管理-工作小结/工作周报'
     };
 
-    Object.keys(modules).forEach(mod => {
+    // 按 moduleLabels 的键顺序渲染, 未登记的模块排在最后
+    const orderedModules = Object.keys(moduleLabels).filter(m => modules[m]);
+    Object.keys(modules).forEach(m => {
+        if (!orderedModules.includes(m)) orderedModules.push(m);
+    });
+
+    orderedModules.forEach(mod => {
         const modPerms = modules[mod];
         const modActions = modPerms.map(p => p.action);
         html += `<tr><td>${moduleLabels[mod] || mod}</td>`;

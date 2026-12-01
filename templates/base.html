@@ -88,12 +88,14 @@
                 </div>
             </div>
             {% endif %}
-            {% if has_perm('admin_role', 'manage') or has_perm('admin_user', 'manage') %}
+            {% if has_perm('admin_role', 'manage') or has_perm('admin_user', 'manage') or has_perm('work_summary', 'manage') %}
             <div class="nav-dropdown">
                 <span class="nav-link">权限管理 ▾</span>
                 <div class="nav-dropdown-menu">
                     {% if has_perm('admin_role', 'manage') %}<a href="/admin/roles-page">角色管理</a>{% endif %}
                     {% if has_perm('admin_user', 'manage') %}<a href="/admin/users-page">用户管理</a>{% endif %}
+                    {% if has_perm('work_summary', 'manage') %}<a href="/admin/work-summary-page">工作小结</a>{% endif %}
+                    {% if has_perm('work_summary', 'manage') %}<a href="/admin/work-weekly-page">工作周报</a>{% endif %}
                 </div>
             </div>
             {% endif %}

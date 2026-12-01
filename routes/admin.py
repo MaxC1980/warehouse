@@ -2,7 +2,8 @@ import logging
 from flask import Blueprint, request, jsonify, session, render_template
 from services.permission_service import PermissionService
 from services.user_service import UserService
-from utils.decorators import require_permission
+from services.work_summary_service import WorkSummaryService
+from utils.decorators import require_permission, handle_service_errors
 from database import get_db_connection
 
 logger = logging.getLogger(__name__)
@@ -142,6 +143,34 @@ def update_user_roles(user_id):
         session['permissions'] = [list(p) for p in perms]
 
     return jsonify({'message': '用户角色更新成功'})
+
+
+@admin_bp.route('/admin/work-summary', methods=['GET'])
+@require_permission('work_summary', 'manage')
+@handle_service_errors
+def get_work_summary():
+    """按日生成工作小结文本 (默认今天)"""
+    return jsonify(WorkSummaryService.get_daily_summary(request.args.get('date')))
+
+
+@admin_bp.route('/admin/work-summary/weekly', methods=['GET'])
+@require_permission('work_summary', 'manage')
+@handle_service_errors
+def get_work_weekly():
+    """按周生成工作周报文本 (week 为 YYYY-Www, 默认本周)"""
+    return jsonify(WorkSummaryService.get_weekly_summary(request.args.get('week')))
+
+
+@admin_page_bp.route('/admin/work-summary-page')
+@require_permission('work_summary', 'manage')
+def work_summary_page():
+    return render_template('work_summary.html')
+
+
+@admin_page_bp.route('/admin/work-weekly-page')
+@require_permission('work_summary', 'manage')
+def work_weekly_page():
+    return render_template('work_weekly.html')
 
 
 @admin_page_bp.route('/admin/roles-page')

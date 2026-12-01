@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}工作小结 - 仓库管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>工作小结</h1>
+        <span id="summary-date" style="color:#666;"></span>
+    </div>
+    <div class="page-header-right">
+        <button onclick="copySummary()" class="btn btn-secondary">复制</button>
+    </div>
+</div>
+
+<div class="summary-box">
+    <textarea id="summary-text" rows="22" spellcheck="false" placeholder="加载中…"></textarea>
+    <p class="summary-tip">
+        按当天已审核的出入库单自动生成。如无出库 / 入库 / 退库记录，对应部分不显示。可直接编辑后再复制。
+    </p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadSummary() {
+    const data = await apiRequest('/admin/work-summary');
+    document.getElementById('summary-date').textContent = data.date;
+    document.getElementById('summary-text').value = data.content;
+}
+
+function copySummary() {
+    const textarea = document.getElementById('summary-text');
+    if (!textarea.value) return;
+    textarea.select();
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(textarea.value);
+    } else {
+        document.execCommand('copy');
+    }
+    alert('已复制');
+}
+
+loadSummary();
+</script>
+
+<style>
+.summary-box {
+    background: white;
+    padding: 16px;
+    border-radius: 4px;
+}
+.summary-box textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    font-family: Consolas, "Microsoft YaHei", monospace;
+    font-size: 14px;
+    line-height: 1.9;
+    resize: vertical;
+    box-sizing: border-box;
+}
+.summary-tip {
+    margin: 10px 0 0;
+    color: #999;
+    font-size: 13px;
+}
+</style>
+{% endblock %}

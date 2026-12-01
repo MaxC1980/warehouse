@@ -53,4 +53,6 @@ PAGE_ENDPOINT_PERMISSIONS = {
     'pages.bom_calc': ('product', 'view'),
     'admin_page.roles_page': ('admin_role', 'manage'),
     'admin_page.users_page': ('admin_user', 'manage'),
+    'admin_page.work_summary_page': ('work_summary', 'manage'),
+    'admin_page.work_weekly_page': ('work_summary', 'manage'),
 }
