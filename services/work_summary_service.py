@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 _OUT_SQL = """
     SELECT o.receiver_date AS day, o.department, o.receiver, o.purpose,
            i.actual_quantity AS qty,
-           m.manufacturer, m.name AS material_name, m.spec
+           m.manufacturer, m.name AS material_name, m.spec, m.unit
     FROM out_order_item i
     JOIN out_order o ON i.order_id = o.id
     JOIN material m ON i.material_id = m.id
@@ -21,7 +21,7 @@ _OUT_SQL = """
 _IN_SQL = """
     SELECT o.receiver_date AS day, o.receiver, COALESCE(s.name, '') AS supplier,
            i.quantity AS qty,
-           m.manufacturer, m.name AS material_name, m.spec
+           m.manufacturer, m.name AS material_name, m.spec, m.unit
     FROM in_order_item i
     JOIN in_order o ON i.order_id = o.id
     JOIN material m ON i.material_id = m.id
@@ -32,7 +32,7 @@ _IN_SQL = """
 
 _RETURN_SQL = """
     SELECT r.receiver_date AS day, r.receiver, i.quantity AS qty,
-           m.manufacturer, m.name AS material_name, m.spec
+           m.manufacturer, m.name AS material_name, m.spec, m.unit
     FROM return_order_item i
     JOIN return_order r ON i.return_order_id = r.id
     JOIN material m ON i.material_id = m.id
@@ -49,6 +49,11 @@ def _qty(value):
 
 def _text(value):
     return (value or '').strip()
+
+
+def _qty_unit(row):
+    """数量带单位, 如 200g"""
+    return f"{_qty(row['qty'])}{_text(row['unit'])}"
 
 
 class WorkSummaryService:
@@ -79,7 +84,7 @@ class WorkSummaryService:
                 lines.append(
                     f"2.{n} {_text(r['department'])}{_text(r['receiver'])}领用了"
                     f"{_text(r['manufacturer'])}品牌{_text(r['material_name'])}，"
-                    f"规格{_text(r['spec'])}，数量{_qty(r['qty'])}，用于{_text(r['purpose'])}。"
+                    f"规格{_text(r['spec'])}，数量{_qty_unit(r)}，用于{_text(r['purpose'])}。"
                 )
 
         if ins:
@@ -88,7 +93,7 @@ class WorkSummaryService:
                 lines.append(
                     f"3.{n} {_text(r['receiver'])}入库"
                     f"{_text(r['manufacturer'])}品牌{_text(r['material_name'])}，"
-                    f"规格{_text(r['spec'])}，数量{_qty(r['qty'])}，"
+                    f"规格{_text(r['spec'])}，数量{_qty_unit(r)}，"
                     f"供应商为{_text(r['supplier'])}。"
                 )
 
@@ -141,7 +146,7 @@ class WorkSummaryService:
                 lines.append(
                     f"{n}、{r['day']} {_text(r['receiver'])}入库"
                     f"{_text(r['manufacturer'])}品牌{_text(r['material_name'])},"
-                    f"规格{_text(r['spec'])}，数量{_qty(r['qty'])}。"
+                    f"规格{_text(r['spec'])}，数量{_qty_unit(r)}。"
                 )
 
         if outs:
@@ -150,7 +155,7 @@ class WorkSummaryService:
                 lines.append(
                     f"{n}、{r['day']}{_text(r['department'])}{_text(r['receiver'])}领用"
                     f"{_text(r['manufacturer'])}品牌{_text(r['material_name'])}，"
-                    f"规格{_text(r['spec'])}，数量{_qty(r['qty'])}。"
+                    f"规格{_text(r['spec'])}，数量{_qty_unit(r)}。"
                 )
 
         if returns:
@@ -159,7 +164,7 @@ class WorkSummaryService:
                 lines.append(
                     f"{n}、{r['day']}{_text(r['receiver'])}退库"
                     f"{_text(r['manufacturer'])}品牌{_text(r['material_name'])},"
-                    f"规格{_text(r['spec'])}，数量{_qty(r['qty'])}。"
+                    f"规格{_text(r['spec'])}，数量{_qty_unit(r)}。"
                 )
 
         return {'week': label, 'start': start, 'end': end, 'content': '\n'.join(lines)}

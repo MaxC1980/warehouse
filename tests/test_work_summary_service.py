@@ -115,9 +115,9 @@ class TestWorkSummaryService(unittest.TestCase):
         expected = '\n'.join([
             HEAD,
             '2、出库:',
-            '2.1 工程部张三领用了华冶品牌铜丝，规格0.1mm，数量3，用于生产。',
+            '2.1 工程部张三领用了华冶品牌铜丝，规格0.1mm，数量3g，用于生产。',
             '3、入库：',
-            f'3.1 王五入库华冶品牌铜丝，规格0.1mm，数量100，供应商为{self.supplier}。',
+            f'3.1 王五入库华冶品牌铜丝，规格0.1mm，数量100g，供应商为{self.supplier}。',
             '4、退库：',
             '4.1 李四退库华冶品牌铜丝。',
         ])
@@ -143,12 +143,12 @@ class TestWorkSummaryService(unittest.TestCase):
         expected = '\n'.join([
             f'工作周报:{DAY} ~ {SUNDAY}',
             '一、入库：',
-            f'1、{DAY} 王五入库华冶品牌铜丝,规格0.1mm，数量100。',
+            f'1、{DAY} 王五入库华冶品牌铜丝,规格0.1mm，数量100g。',
             '二、出库:',
-            f'1、{DAY}工程部张三领用华冶品牌铜丝，规格0.1mm，数量3。',
-            f'2、{DAY2}生产部李四领用华冶品牌铜丝，规格0.1mm，数量2。',
+            f'1、{DAY}工程部张三领用华冶品牌铜丝，规格0.1mm，数量3g。',
+            f'2、{DAY2}生产部李四领用华冶品牌铜丝，规格0.1mm，数量2g。',
             '三、退库：',
-            f'1、{DAY}李四退库华冶品牌铜丝,规格0.1mm，数量2。',
+            f'1、{DAY}李四退库华冶品牌铜丝,规格0.1mm，数量2g。',
         ])
         result = WorkSummaryService.get_weekly_summary(WEEK)
         self.assertEqual(result['week'], WEEK)
